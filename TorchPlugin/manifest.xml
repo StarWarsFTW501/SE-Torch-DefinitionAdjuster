@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<PluginManifest xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>SeTorchInvestigator</Name>
+  <Guid>64867628-7c9d-4209-9df2-b62bd7325e9f</Guid>
+  <Repository>SeTorchInvestigator</Repository>
+  <Version>v1.0.0</Version>
+</PluginManifest>
