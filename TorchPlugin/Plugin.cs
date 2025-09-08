@@ -3,12 +3,9 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using System.Windows.Controls;
+using System.Reflection;
 using HarmonyLib;
 using Sandbox.Game;
-using Shared.Config;
-using Shared.Logging;
-using Shared.Patches;
-using Shared.Plugin;
 using Torch;
 using Torch.API;
 using Torch.API.Managers;
@@ -22,7 +19,7 @@ namespace TorchPlugin
     // ReSharper disable once ClassNeverInstantiated.Global
     public class Plugin : TorchPluginBase, IWpfPlugin, ICommonPlugin
     {
-        public const string PluginName = "SeTorchInvestigator";
+        public const string PluginName = "SeTorchDefinitionAdjuster";
         public static Plugin Instance { get; private set; }
 
         public long Tick { get; private set; }
@@ -37,14 +34,6 @@ namespace TorchPlugin
         // ReSharper disable once UnusedMember.Global
         public UserControl GetControl() => control ?? (control = new ConfigView());
         private ConfigView control;
-
-        private TorchSessionManager sessionManager;
-
-        private bool initialized;
-        private bool failed;
-
-        // ReSharper disable once UnusedMember.Local
-        private readonly Commands commands = new Commands();
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         public override void Init(ITorchBase torch)
@@ -62,78 +51,15 @@ namespace TorchPlugin
             var gameVersion = new StringBuilder(MyBuildNumbers.ConvertBuildNumberFromIntToString(gameVersionNumber)).ToString();
             Common.SetPlugin(this, gameVersion, StoragePath);
 
-            if (!PatchHelpers.HarmonyPatchAll(Log, new Harmony(Name)))
-            {
-                failed = true;
-                return;
-            }
-
-            sessionManager = torch.Managers.GetManager<TorchSessionManager>();
-            sessionManager.SessionStateChanged += SessionStateChanged;
-
-            initialized = true;
-        }
-
-        private void SessionStateChanged(ITorchSession session, TorchSessionState newstate)
-        {
-            switch (newstate)
-            {
-                case TorchSessionState.Loading:
-                    Log.Debug("Loading");
-                    break;
-
-                case TorchSessionState.Loaded:
-                    Log.Debug("Loaded");
-                    break;
-
-                case TorchSessionState.Unloading:
-                    Log.Debug("Unloading");
-                    break;
-
-                case TorchSessionState.Unloaded:
-                    Log.Debug("Unloaded");
-                    break;
-            }
+            var harmony = new Harmony(Name);
+            harmony.PatchAll(Assembly.GetExecutingAssembly());
         }
 
         public override void Dispose()
         {
-            if (initialized)
-            {
-                Log.Debug("Disposing");
-
-                sessionManager.SessionStateChanged -= SessionStateChanged;
-                sessionManager = null;
-
-                Log.Debug("Disposed");
-            }
-
             Instance = null;
 
             base.Dispose();
-        }
-
-        public override void Update()
-        {
-            if (failed)
-                return;
-
-            try
-            {
-                CustomUpdate();
-                Tick++;
-            }
-            catch (Exception e)
-            {
-                Log.Critical(e, "Update failed");
-                failed = true;
-            }
-        }
-
-        private void CustomUpdate()
-        {
-            // TODO: Put your update processing here. It is called on every simulation frame!
-            PatchHelpers.PatchUpdates();
         }
     }
 }

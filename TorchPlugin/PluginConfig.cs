@@ -1,5 +1,4 @@
 using System;
-using Shared.Config;
 using Torch;
 using Torch.Views;
 

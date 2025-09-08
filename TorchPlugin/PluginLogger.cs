@@ -1,7 +1,6 @@
 using System;
 using System.Runtime.CompilerServices;
 using NLog;
-using Shared.Logging;
 
 namespace TorchPlugin
 {

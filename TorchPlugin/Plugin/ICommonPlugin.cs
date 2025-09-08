@@ -1,7 +1,4 @@
-using Shared.Config;
-using Shared.Logging;
-
-namespace Shared.Plugin
+namespace TorchPlugin
 {
     public interface ICommonPlugin
     {

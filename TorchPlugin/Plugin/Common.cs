@@ -1,10 +1,7 @@
 using System;
 using System.IO;
-using Shared.Config;
-using Shared.Logging;
-using Shared.Patches;
 
-namespace Shared.Plugin
+namespace TorchPlugin
 {
     public static class Common
     {
@@ -23,8 +20,6 @@ namespace Shared.Plugin
 
             GameVersion = gameVersion;
             DataDir = Path.Combine(storageDir, "SeTorchInvestigator");
-
-            PatchHelpers.Configure();
         }
     }
 }
